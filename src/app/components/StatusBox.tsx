@@ -7,12 +7,12 @@ interface LogEntry {
   msg: string;
 }
 
-export default function StatusBox({ syncing }: { syncing: boolean }) {
+export default function StatusBox({ active }: { active: boolean }) {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!syncing && logs.length === 0) return;
+    if (!active && logs.length === 0) return;
 
     const interval = setInterval(async () => {
       try {
@@ -23,7 +23,7 @@ export default function StatusBox({ syncing }: { syncing: boolean }) {
     }, 600);
 
     return () => clearInterval(interval);
-  }, [syncing, logs.length]);
+  }, [active, logs.length]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -41,7 +41,7 @@ export default function StatusBox({ syncing }: { syncing: boolean }) {
             <span>{e.msg}</span>
           </div>
         ))}
-        {syncing && <div className="status-line status-blink">█</div>}
+        {active && <div className="status-line status-blink">█</div>}
         <div ref={bottomRef} />
       </div>
     </div>

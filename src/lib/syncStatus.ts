@@ -4,7 +4,6 @@ interface LogEntry {
 }
 
 const entries: LogEntry[] = [];
-let syncing = false;
 
 export function logStatus(msg: string) {
   const ts = new Date().toTimeString().slice(0, 8);
@@ -13,10 +12,5 @@ export function logStatus(msg: string) {
 }
 
 export function getStatus() {
-  return { syncing, entries: [...entries] };
-}
-
-export function setSyncing(val: boolean) {
-  syncing = val;
-  if (val) entries.length = 0;
+  return { entries: [...entries] };
 }

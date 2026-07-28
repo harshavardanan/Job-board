@@ -1,0 +1,15 @@
+import { NextResponse } from "next/server";
+import { getServiceClient } from "@/lib/supabase";
+
+export async function GET() {
+  const supabase = getServiceClient();
+
+  const { data, error } = await supabase
+    .from("applications")
+    .select("id, job_id, company, title, status, applied_date, last_update_at, notes, created_at, rejected_at")
+    .order("last_update_at", { ascending: false })
+    .limit(500);
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json(data ?? []);
+}

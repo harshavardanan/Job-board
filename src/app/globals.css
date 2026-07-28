@@ -15,10 +15,12 @@
   --tag-green-bg: #002200;
   --tag-yellow-bg: #222200;
   --tag-cyan-bg: #002222;
+  --tag-red-bg: #220000;
   --tag-white-bg: #e0e0e0;
 }
 
 html, body { height: 100%; }
+html { overflow-x: hidden; }
 
 body {
   font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
@@ -27,6 +29,8 @@ body {
   color: var(--text);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -36,8 +40,17 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 /* ─── Layout ─── */
 .shell {
   display: grid;
-  grid-template-columns: 280px 1fr 320px;
+  grid-template-columns: clamp(190px, 18vw, 280px) 1fr clamp(230px, 22vw, 320px);
   height: 100vh;
+  overflow: hidden;
+}
+
+.section-companies,
+.section-jobs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -46,13 +59,38 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
   flex-direction: column;
   border-left: 1px solid var(--border);
   overflow: hidden;
+  min-width: 0;
+  min-height: 0;
 }
+
+/* ─── Mobile tab bar (hidden on desktop) ─── */
+.mobile-tabs {
+  display: none;
+}
+
+/* ─── Jobs/Applications toggle (visible on all screen sizes) ─── */
+.main-nav {
+  display: flex;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.main-nav button {
+  padding: 6px 14px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+.main-nav button.active { color: var(--green); background: var(--tag-green-bg); }
 
 /* ─── Panels ─── */
 .panel {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  min-height: 0;
   border-right: 1px solid var(--border);
 }
 
@@ -64,6 +102,8 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 6px 12px;
   font-size: 11px;
   font-weight: bold;
@@ -78,7 +118,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 }
 
 /* ─── JobList ─── */
-.panel-left { background: var(--bg); }
+.panel-left { background: var(--bg); flex: 1; min-height: 0; }
 
 .add-url-form {
   display: flex;
@@ -121,7 +161,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 .form-msg { font-size: 10px; color: var(--red); }
 .form-success { font-size: 10px; color: var(--green); }
 
-.company-list { flex: 1; overflow-y: auto; }
+.company-list { flex: 1; overflow-y: auto; min-height: 0; }
 
 .company-row {
   display: flex;
@@ -160,10 +200,11 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 .company-remove:hover { color: var(--red); }
 
 /* ─── JobResults ─── */
-.panel-main { background: var(--bg); }
+.panel-main { background: var(--bg); flex: 1; min-height: 0; }
 
 .jobs-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 6px 12px;
   border-bottom: 1px solid var(--border);
@@ -196,7 +237,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 .jobs-search::placeholder { color: var(--muted2); }
 .jobs-search:focus { border-bottom-color: var(--muted); }
 
-.jobs-list { flex: 1; overflow-y: auto; }
+.jobs-list { flex: 1; overflow-y: auto; min-height: 0; }
 
 .job-row {
   display: flex;
@@ -212,6 +253,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
+  min-width: 0;
 }
 
 .job-title {
@@ -221,6 +263,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: bold;
+  min-width: 0;
 }
 .job-time {
   font-size: 10px;
@@ -238,14 +281,34 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .job-meta-right {
   font-size: 10px;
   color: var(--muted);
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 50%;
 }
+
+.app-notes { font-style: italic; }
+
+.status-badge {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.status-badge.cyan { color: var(--cyan); background: var(--tag-cyan-bg); }
+.status-badge.yellow { color: var(--yellow); background: var(--tag-yellow-bg); }
+.status-badge.green { color: var(--green); background: var(--tag-green-bg); }
+.status-badge.red { color: var(--red); background: var(--tag-red-bg); }
 
 .score-tag {
   color: var(--green);
@@ -264,6 +327,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
   gap: 0;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
 }
 
 .settings-section {
@@ -417,6 +481,7 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 .status-log {
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   padding: 4px 0;
 }
 
@@ -444,3 +509,77 @@ button { font-family: inherit; font-size: inherit; cursor: pointer; border: none
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  body { font-size: 13px; }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .mobile-tabs {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-tabs button {
+    flex: 1;
+    padding: 10px 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+  }
+  .mobile-tabs button:last-child { border-right: none; }
+  .mobile-tabs button.active { color: var(--green); background: var(--tag-green-bg); }
+
+  .section-jobs, .section-companies, .section-settings { display: none; width: 100%; }
+  .shell[data-tab="jobs"] .section-jobs { display: flex; flex-direction: column; }
+  .shell[data-tab="companies"] .section-companies { display: flex; flex-direction: column; }
+  .shell[data-tab="settings"] .section-settings { display: flex; flex-direction: column; }
+
+  .panel { border-right: none; overflow: visible; min-height: 0; }
+  .panel-main, .panel-left { min-height: calc(100vh - 40px); flex: none; }
+
+  .main-nav button { padding: 8px 0; flex: 1; text-align: center; font-size: 12px; }
+
+  .right-col { border-left: none; width: 100%; min-width: 0; }
+
+  .jobs-nav { flex-wrap: wrap; gap: 10px; }
+  .jobs-search { width: 100%; margin-left: 0; padding: 6px 4px; font-size: 13px; }
+  .jobs-nav-item { padding: 4px 2px; font-size: 13px; }
+
+  .job-row { padding: 10px 12px; gap: 4px; }
+  .job-line1, .job-line2 { flex-wrap: wrap; gap: 4px 12px; }
+  .job-title, .job-meta-left, .job-meta-right, .company-name, .app-notes, .empty-row {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .job-title { font-size: 13px; }
+
+  .panel-header { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 6px 12px; font-size: 11px; }
+
+  .add-url-form { padding: 10px 12px; }
+  .add-url-form input { padding: 8px 8px; font-size: 13px; }
+
+  .company-row { padding: 8px 12px; }
+  .company-name { white-space: normal; }
+
+  .settings-section { padding: 14px 12px; }
+  .chip-input { width: 100%; }
+
+  .status-box { max-height: 160px; }
+}

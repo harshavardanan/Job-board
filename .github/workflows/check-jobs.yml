@@ -1,4 +1,4 @@
-name: Check Job Postings
+name: Score New Jobs
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  check:
+  score:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,10 +19,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Puppeteer browsers
-        run: npx puppeteer browsers install chrome
-
-      - name: Run worker
+      - name: Score new jobs and send match emails
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -30,4 +27,4 @@ jobs:
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
           ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: npm run worker
+        run: npm run score

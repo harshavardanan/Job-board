@@ -1,28 +1,16 @@
 "use client";
 
 import { useState } from "react";
-
-interface Posting {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  posted_date: string;
-  first_seen_at: string;
-  url: string;
-  score: number | null;
-  matched_skills: string[];
-  matched_role: string | null;
-}
+import type { Job } from "@/lib/types";
 
 interface JobResultsProps {
-  postings: Posting[];
-  roleFilter: string;
-  onSync: () => void;
-  syncing: boolean;
+  jobs: Job[];
+  onScore: () => void;
+  scoring: boolean;
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string | null): string {
+  if (!iso) return "";
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return "just now";
@@ -32,34 +20,28 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-export default function JobResults({ postings, roleFilter, onSync, syncing }: JobResultsProps) {
+export default function JobResults({ jobs, onScore, scoring }: JobResultsProps) {
   const [tab, setTab] = useState<"latest" | "all">("latest");
   const [search, setSearch] = useState("");
 
-  const filter = (search || roleFilter).trim().toLowerCase();
+  const filter = search.trim().toLowerCase();
   let filtered = filter
-    ? postings.filter((p) =>
-        p.title.toLowerCase().includes(filter) ||
-        p.company.toLowerCase().includes(filter) ||
-        p.location.toLowerCase().includes(filter)
+    ? jobs.filter(
+        (j) =>
+          j.title.toLowerCase().includes(filter) ||
+          j.company.toLowerCase().includes(filter) ||
+          j.location.toLowerCase().includes(filter)
       )
-    : postings;
+    : jobs;
 
   if (tab === "latest") {
     const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-    filtered = filtered.filter((p) => {
-      // Filter by when WE first discovered the job, not when the company posted it
-      const ts = p.first_seen_at ? new Date(p.first_seen_at).getTime() : 0;
-      return !isNaN(ts) && ts > 0 ? ts >= dayAgo : true;
-    });
+    filtered = filtered.filter((j) => new Date(j.created_at).getTime() >= dayAgo);
   }
 
-  // Sort: always show newest first by default
-  filtered.sort((a, b) => {
-    const timeA = a.posted_date ? new Date(a.posted_date).getTime() : 0;
-    const timeB = b.posted_date ? new Date(b.posted_date).getTime() : 0;
-    return (isNaN(timeB) ? 0 : timeB) - (isNaN(timeA) ? 0 : timeA);
-  });
+  filtered = [...filtered].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   return (
     <div className="panel panel-main">
@@ -89,38 +71,48 @@ export default function JobResults({ postings, roleFilter, onSync, syncing }: Jo
         <div>
           Jobs <span className="panel-count" style={{ marginLeft: 6 }}>{filtered.length} found</span>
         </div>
-        <button className="btn primary" onClick={onSync} disabled={syncing}>
-          {syncing ? "SYNCING..." : "SYNC NOW"}
+        <button className="btn primary" onClick={onScore} disabled={scoring}>
+          {scoring ? "SCORING..." : "SCORE NEW"}
         </button>
       </div>
 
       <div className="jobs-list">
         {filtered.length === 0 ? (
-          <div className="empty-row">No roles found.</div>
+          <div className="empty-row">No jobs yet — add one via Supabase and it'll show up here.</div>
         ) : (
-          filtered.map((p) => (
-            <div className="job-row" key={p.id}>
+          filtered.map((j) => (
+            <div className="job-row" key={j.id} title={j.score_reasoning ?? ""}>
               <div className="job-line1">
                 <div className="job-title">
-                  <span className={`score-tag ${p.score === null || p.score < 40 ? "lo" : p.score < 70 ? "mid" : ""}`}>
-                    [{p.score ? `${p.score}%` : "NEW"}]
-                    {p.score !== null && p.score >= 85 && " 🔥"}
+                  <span
+                    className={`score-tag ${
+                      j.score === null || j.score < 40 ? "lo" : j.score < 70 ? "mid" : ""
+                    }`}
+                  >
+                    [{j.score !== null ? `${j.score}%` : "NEW"}]
+                    {j.score !== null && j.score >= 85 && " 🔥"}
                   </span>{" "}
-                  {p.url
-                    ? <a href={p.url} target="_blank" rel="noreferrer">{p.title}</a>
-                    : p.title}
+                  {j.url ? (
+                    <a href={j.url} target="_blank" rel="noreferrer">
+                      {j.title}
+                    </a>
+                  ) : (
+                    j.title
+                  )}
                 </div>
-                <div className="job-time">{timeAgo(p.posted_date)}</div>
+                <div className="job-time">{timeAgo(j.posted_date || j.created_at)}</div>
               </div>
               <div className="job-line2">
                 <div className="job-meta-left">
-                  <span style={{ color: "var(--cyan)" }}>[{p.company}]</span>
-                  <span>{p.location || "Remote"}</span>
+                  <span style={{ color: "var(--cyan)" }}>[{j.company}]</span>
+                  <span>{j.location || "Remote"}</span>
                 </div>
                 <div className="job-meta-right">
-                  {p.matched_skills.length > 0
-                    ? p.matched_skills.join(" · ")
-                    : <span style={{ color: "var(--muted2)" }}>—</span>}
+                  {j.matched_skills.length > 0 ? (
+                    j.matched_skills.join(" · ")
+                  ) : (
+                    <span style={{ color: "var(--muted2)" }}>—</span>
+                  )}
                 </div>
               </div>
             </div>

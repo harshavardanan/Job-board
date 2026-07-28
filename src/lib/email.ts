@@ -1,7 +1,7 @@
 import { Resend } from "resend";
-import type { MatchedPosting } from "./processPostings";
+import type { Job } from "./types";
 
-export async function sendMatchEmail(jobs: MatchedPosting[]) {
+export async function sendMatchEmail(jobs: Job[]) {
   if (jobs.length === 0) return;
 
   const apiKey = process.env.RESEND_API_KEY;
